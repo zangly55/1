@@ -2,7 +2,7 @@
 
 ## 取证知识点速查
 
-[按题目查文件、表与字段](topics/forensic-artifact-quick-reference.md)。涵盖 iPhone、Android、Windows、Linux、网络与邮件、物联网、程序与内存及资金流水，附核验要点和原案例或专题链接。
+[按题目查文件、表与字段](topics/forensic-artifact-quick-reference.md)。涵盖 iPhone、Android、Windows、Linux、网络与邮件、物联网、程序与内存及资金流水，附核验要点和原案例或专题链接。 Android 部分补充手机检材常见数据及采集覆盖范围。
 
 ## 2026-11-23 Kubernetes 与 VMware ESXi 比赛 WP
 

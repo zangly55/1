@@ -19,6 +19,14 @@
 
 ## Android
 
+### 手机检材里常见的数据
+
+常见类别包括设备与系统信息（型号、系统版本、已安装应用），通信记录（通讯录、通话、短信、应用消息和群聊），媒体与文档（照片、视频、录音、下载文件），以及使用痕迹（浏览历史、应用配置或日志）。照片拍摄时间、位置等元数据以文件实际保存的字段为准。整理于 2026-12-04，依据官方资料核对概念。 [NIST 手机取证指南，第 6.1 节](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-101r1.pdf#page=59)
+
+- **手机镜像或文件系统采集**可能覆盖系统和多个应用。可读范围取决于采集的分区、用户与解密状态。 [Android 文件级加密](https://source.android.com/docs/security/features/encryption/file-based) · [Android FBE 专题](android-fbe-ce-de-evidence-scope.md)
+- **备份包**的范围取决于备份功能和设置。以 Android Auto Backup 为例，应用数据库和设置可以纳入，缓存和声明不参与备份的目录会排除。 [Android Auto Backup 文件范围](https://developer.android.com/identity/data/autobackup#Files)
+- **单独导出的聊天数据库**可能包含正文、时间、发送者标识、会话和附件引用。图片、语音等文件通常还要看是否另外导出了媒体目录。解析报告反映报告所选和工具成功识别的记录。 [即时通讯存储术语](android-app-forensics-ges.md#即时通讯存储术语)
+
 | 要查什么 | 先看哪里 | 怎么核对 | 来源 |
 | --- | --- | --- | --- |
 | 实际安装的 App 和包名 | 系统 `packages.list`、取证工具的已安装应用列表、APK 包元数据 | 用系统登记与应用列表互证。安装包、卸载残留和系统预装分别处理。计数前约定是否排除预装 | [Android 应用取证](android-app-forensics-ges.md) |
