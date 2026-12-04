@@ -5,6 +5,16 @@
 - 适用条件：Android 手机 E01 已经火眼 GES 解析完成，题目问“安装了多少款某类应用”“某应用的包名/版本/登录用户名/登录密码”“某应用是否安装/运行过”“某应用首次打开时间”“扫描了几个 IP/主机”“向某人发送了几个文件”，或需从聊天应用还原控制链。
 - 来源：案件 20261022195255R 的已复核答案（Q01—Q03、Q05—Q09、Q11—Q14）、GES CLI 文档与本机实测查询。
 
+## 即时通讯存储术语
+
+来源为用户提供的截图「一、概述」及「2.1 前四个环节在解决什么」可见部分。原作者、发布日期和应用版本未知。2026-12-04 按 SQLite 和 Android 官方文档核对通用原理，图中的应用文件名和目录仅作为版本相关线索。
+
+- **包名、进程与数据目录**。包名是 Android 识别应用的标识。进程是应用运行时的程序实例。数据目录是应用在某个 Android 用户下存放数据的文件夹。图中的 `/data/user/0/<包名>/` 以用户 0 为例，其他用户或分身可能对应不同位置。应用里的聊天账号有另一层身份，例如图中 `MicroMsg/<32 个十六进制字符>/` 的目录名可用于区分候选数据，需结合账号信息确认归属。 [Android 应用 ID](https://developer.android.com/build/configure-app-module#set-application-id) · [AOSP 多用户路径](https://source.android.com/docs/devices/admin/multi-user-testing#device_paths)
+- **库文件与媒体目录**。SQLite 是应用常用的本地数据库。数据库可以存储消息时间、发送者的内部标识、联系人关系和附件引用。照片、语音等文件可能另外存放，要把消息中的附件引用和对应文件对起来。图中的 `EnMicroMsg.db`、`msg.db`、`r0.db`、`r1.db` 以及媒体目录都是待按实际版本核对的例子。分库指应用把数据放在多个数据库文件中，具体划分依据由应用决定。
+- **WAL 三件套**。以 `chat.db` 为例，`chat.db` 是主文件，`chat.db-wal` 是预写日志，可能含已经提交、尚未写回主库的变更，`chat.db-shm` 是 SQLite 用于查找 WAL 内容并协调访问的共享索引。伴随文件存在时要保留同一采集状态、同目录、同基名的对应关系。WAL 的大小和帧数都不能直接折算为消息数。 [SQLite WAL 文件格式](https://www.sqlite.org/walformat.html#files_on_disk) · [WAL 有效帧与提交边界](sqlite-wal-commit-validation.md)
+- **外部媒体目录**。Android 的外部存储可以是手机自带的共享存储。截图所示的 `Android/media/<包名>/` 对应应用专属外部媒体目录。Android API 文档说明该类目录内的文件会随应用卸载清理。在公共共享媒体集合中单独保存的文件可以继续保留。实际残留须以观察到的文件为准。 [AOSP 路径实现](https://android.googlesource.com/platform/prebuilts/fullsdk/sources/android-29/+/refs/heads/main/android/os/Environment.java#150) · [Android 外部媒体目录 API](https://developer.android.com/reference/android/content/ContextWrapper#getExternalMediaDirs()) · [Android 共享媒体](https://developer.android.com/training/data-storage/shared/media)
+- **文件哈希、结构检查与记录数**。哈希相当于文件的数字指纹，用于比对文件内容。 `PRAGMA integrity_check` 检查当前 SQLite 视图中的数据库结构和一致性。 `COUNT(*)` 数的是查询结果涉及的行。按同一张表、同一筛选条件比较仅主库视图与纳入 WAL 的已提交视图，所得差值只是行数净变化。例如新增 5 行、删除 2 行会净增 3 行，更新文字则可能让行数完全不变。判定具体新增、删除或修改的消息时，按稳定的记录标识比对内容。 [SQLite 完整性检查](https://sqlite.org/pragma.html#pragma_integrity_check) · [SQLite 聚合函数](https://sqlite.org/lang_aggfunc.html#count)
+
 ## 数据源与互证
 
 同一“已安装应用/应用身份”问题至少有六类可互相印证的数据，作用不同，不能混用：
