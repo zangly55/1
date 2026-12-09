@@ -1,5 +1,9 @@
 # 数字取证知识库
 
+## 2026-12-09 Craft Anything 接入 Codex
+
+[技能归类与 MCP 验收](topics/digital-forensics-agent-configuration.md#2026-12-09-craft-anything-的技能与-mcp)。已验证 Codex 工具调用和合成 WASM 静态解析，记录了按需工具组的列表刷新限制。
+
 ## 取证知识点速查
 
 [按题目查文件、表与字段](topics/forensic-artifact-quick-reference.md)。涵盖 iPhone、Android、Windows、Linux、网络与邮件、物联网、程序与内存及资金流水，附核验要点和原案例或专题链接。 Android 部分补充手机检材常见数据及采集覆盖范围。

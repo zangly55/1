@@ -83,3 +83,11 @@ developer_instructions = """
 - 验收：使用合成服务器认证日志和笔录草稿覆盖专项分析与独立复核，按原始两行日志区分认证失败和成功，识别草稿将失败时间写成公钥认证成功的冲突。该结果覆盖这两类样例与当前运行时的子代理调度，尚未复验真实检材或连接取证产品。
 
 在新会话使用 `$digital-forensics` 并给出检材和要核对的问题，即可按适用分支启动。
+
+## 2026-12-09 Craft Anything 的技能与 MCP
+
+- 已部署 Windows x64 的 Craft Anything CLI v0.7.0，发布包的 SHA-256 与 GitHub Release 元数据一致。通过 Codex 的用户级配置注册 stdio MCP，启动参数采用默认核心工具组。官方调查指南 v2 和恢复资料作为 `digital-forensics` 的按需模块保留。
+- 已在本机 Codex App Server 验证运行时技能状态。统一入口可用，`craft-anything` 由统一入口按需读取。新会话列出 31 个 MCP 工具，`core_session_show` 返回成功。
+- 静态解析验收使用自制的 8 字节 WebAssembly 空模块。临时开启 Deep 模式和 `formats` 工具组，由 Codex MCP 调用返回 WASM 版本 1、零函数且校验有效。该测试覆盖连接、文件识别和静态解析。
+- 测试时，通过 MCP 显式调用新增格式工具成功，但 Codex 的工具列表在启用工具组后未即时显示这些工具。使用时可依据当前工具清单，必要时按上游恢复指南用对应的 CLI 子命令。新连接默认使用 Clean room。未用真实检材核验，也未验证可选引擎或动态调试。
+- 来源为 Craft Anything 项目的 [v0.7.0 发布](https://github.com/storytold/craft-anything/releases/tag/v0.7.0)、[官方调查指南](https://github.com/storytold/craft-anything/blob/v0.7.0/crates/setup/src/skill.md)及本机合成样例验证。整理者 Codex。公开记录仅含版本、方法和验收边界。
