@@ -91,3 +91,9 @@ developer_instructions = """
 - 静态解析验收使用自制的 8 字节 WebAssembly 空模块。临时开启 Deep 模式和 `formats` 工具组，由 Codex MCP 调用返回 WASM 版本 1、零函数且校验有效。该测试覆盖连接、文件识别和静态解析。
 - 测试时，通过 MCP 显式调用新增格式工具成功，但 Codex 的工具列表在启用工具组后未即时显示这些工具。使用时可依据当前工具清单，必要时按上游恢复指南用对应的 CLI 子命令。新连接默认使用 Clean room。未用真实检材核验，也未验证可选引擎或动态调试。
 - 来源为 Craft Anything 项目的 [v0.7.0 发布](https://github.com/storytold/craft-anything/releases/tag/v0.7.0)、[官方调查指南](https://github.com/storytold/craft-anything/blob/v0.7.0/crates/setup/src/skill.md)及本机合成样例验证。整理者 Codex。公开记录仅含版本、方法和验收边界。
+
+## 2026-12-11 离线工具链、案件台账与 Pi 工作台
+
+本地已更新 Codex 取证入口、用户级共享入口和 Pi 工作台。四端共享离线工具探测、工件消歧、时间与金额口径、输出回查、案件台账及报告分类。公开版保留仓库相对链接与可替换路径。 [离线工具链与案件台账](../../skills/digital-forensics/references/offline-toolchain-and-ledger.md) · [Pi 工作台接入](../../skills/digital-forensics/references/pi-workbench.md)
+
+状态：Pi 用合成请求检查了技能与模板发现，以及只读路径和报告分类。该检查禁用了扩展，护栏拦截和落盘仍属于扩展联合验收。共同设计参考了 [QZForensics 静态架构笔记](qzforensics-agent-architecture.md)。

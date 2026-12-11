@@ -1,5 +1,9 @@
 # 数字取证知识库
 
+## 2026-12-11 Pi 取证工作台与离线工具链
+
+[技能升级与自检](topics/digital-forensics-agent-configuration.md#2026-12-11-离线工具链案件台账与-pi-工作台) · [QZForensics 静态架构](topics/qzforensics-agent-architecture.md)。记录工具预算、台账、复核分工及当前验收范围。
+
 ## 2026-12-09 Craft Anything 接入 Codex
 
 [技能归类与 MCP 验收](topics/digital-forensics-agent-configuration.md#2026-12-09-craft-anything-的技能与-mcp)。已验证 Codex 工具调用和合成 WASM 静态解析，记录了按需工具组的列表刷新限制。

@@ -33,6 +33,10 @@
 
 仓库版将包内引用改为相对路径，将个人电脑上的外部路径改为可配置占位符。DeepSeek 启动器仅作为历史资源保留，不属于当前 GPT 工作流。技能发布不自动上传案件材料或同步后续本地修改。
 
+## 离线取证与 Pi 工作台
+
+[离线工具链与案件台账](skills/digital-forensics/references/offline-toolchain-and-ledger.md) · [Pi 快捷模板与接入](skills/digital-forensics/references/pi-workbench.md) · [专项分派和独立复核](skills/digital-forensics/references/delegation-and-review.md)
+
 ## 取证知识库
 
 [知识库索引](knowledge/INDEX.md)

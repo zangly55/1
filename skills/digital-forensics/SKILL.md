@@ -4,6 +4,7 @@ description: "数字取证与 CTF 统一入口：火眼案件与跨检材分析�
 metadata:
   consolidation: "2026-10-31"
   expert-integration: "2026-11-09"
+  offline-toolchain-ledger: "2026-12-11"
 ---
 
 # 数字取证与 CTF
@@ -13,6 +14,12 @@ metadata:
 先识别用户的操作（咨询、分析、复核、写报告或写笔录）、对象（案件、程序、镜像、抓包、服务器或流水）和交付物，再选一个主分支。本入口只负责路由，不默认执行全部专家流程。普通财务表格、一般 Word 排版和软件功能开发使用对应技能，不因出现“资金”“文档”或“程序”就进入取证流程。
 
 保留检材完整路径、适用的案件 cid/URL/eid、程序版本及证据出处，不能混用案件、样本或解析状态。已有信息足以确定任务时直接推进，不重复询问授权。进入其他分支仅用于当前问题的必要补证或用户明确要求的多个交付。
+
+## 宿主与复核
+
+Codex、Antigravity、Claude Code 和 Pi 沿用同一份专家资料。使用当前宿主的文件、工具发现和代理能力。Pi 可按 [取证工作台接入](references/pi-workbench.md) 安装快捷模板。
+
+在所选分支应用 [Harness² 取证辅助与约束](references/harness2-forensics-assist.md)。涉及实际检材查询、分析、结论复核或取证文书时，按 [代理分工与专家复核](references/delegation-and-review.md) 组织执行和复核。宿主具备相关能力且任务允许委派时，分析和独立复核分别执行。缺少独立复核能力时，记录待复核范围。方法咨询和技能维护按所需范围直接办理。
 
 ## 原有案件与竞赛分支
 
@@ -39,6 +46,13 @@ metadata:
 | 案件资金流水、资金链路和异常交易 | [资金专家](modules/wmx-bill-analysis-expert/EXPERT.md) | 依网钜能力与实际参数分析；规则命中不等于违法事实；一般账表统计不强制调用网钜 |
 | 起草、核对或导出电子数据取证笔录 | [笔录专家](modules/electronic-data-forensics-record-drafting/EXPERT.md) | 从已有过程记录选择四类笔录；核对任务只给问题与依据，生成/导出请求才写文件 |
 
+## 证据语义与工具链
+
+- 手机数据库、镜像和抓包中的字段含义、计数范围与时间口径，按需查阅 [离线取证字段语义](references/offline-evidence-semantics.md)。
+- 程序答案和加密工件核验，分别读取 [程序答案对象核验](references/program-answer-validation.md) 和 [加密材料来源与认证](references/encrypted-artifact-validation.md)。
+- 离线工具探测、容器消歧、长输出回查及案件台账，按需读取 [离线工具链与案件台账](references/offline-toolchain-and-ledger.md)。大检材恢复与停赛交付使用 [执行检查点](references/execution-checkpoints.md)。
+- 经验复用先查 [WP 方法索引](references/wp-method-index.md)。需要外部资料时，遵循 [知识检索与归档](references/knowledge-learning.md)，保留来源与核验状态。
+
 ## 联动与交付边界
 
 - 跨分支交接当前问题、对象/版本、来源路径或原文定位、实际方法与状态、事实/推断/冲突、关键缺口及派生产物。已有证据先复用，不能把建议步骤记成已执行。
@@ -46,7 +60,7 @@ metadata:
 - 报告格式与输入前提保留各模块约定，用户指定格式优先；简单问题直接回答。Word 排版可结合当前可用的文档技能验证，不把格式检查当作事实复核。
 - 专家包引用产品技能不代表产品已安装或接口已连接。先核实当前分支的依赖；缺失则停止依赖该能力的操作，说明影响，不猜命令或伪造结果。安装产品、连接新服务不是加载专家的默认动作。
 
-Codex 默认直接工作。专家角色包不隐含多代理执行；团队仍按上面的显式任务分支选择。用户未明确点名 Kimi 时，不调用或委派 Kimi；若明确要求，报告注明“此结果由 Kimi 提供”。旧描述中的模型名不能覆盖这条用户规则。
+普通任务由当前宿主直接处理，取证专项分派和独立复核沿用本入口的授权与能力条件。用户未明确点名 Kimi 时，不调用或委派 Kimi；若明确要求，报告注明“此结果由 Kimi 提供”。旧描述中的模型名不能覆盖这条用户规则。
 原始检材保持只读，派生结果写入工作目录。可靠答案及时交付，并附定位路径、查询方式或证据片段；没有证据的推测不能冒充答案。
 
 ## 资料加载约定
@@ -65,4 +79,3 @@ Codex 默认直接工作。专家角色包不隐含多代理执行；团队仍�
 | ges-original-evidence-hash | [原始指南](modules/ges-original-evidence-hash/SKILL.md) |
 | reverse-skill-router | [原始指南](modules/reverse-skill-router/SKILL.md) |
 | didctf-8p-team-solver | [原始指南](modules/didctf-8p-team-solver/SKILL.md) |
-
