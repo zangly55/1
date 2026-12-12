@@ -1,5 +1,9 @@
 # 数字取证知识库
 
+## 2026-12-12 取证技能与框架审查
+
+[笔录保真与团队复核](topics/digital-forensics-agent-configuration.md#2026-12-12-取证技能与框架审查) · [同路径复用与批量零命中](topics/ges-windows-forensics-sop.md#2026-12-12-同路径复用与批量零命中) · [输出回查与中文路由](topics/qzforensics-agent-architecture.md#2026-12-12-输出回查与中文路由)。记录合成测试和规则差异，保留待验收项，未改动技能。
+
 ## 2026-12-12 个人离线取证工作台
 
 [独立工作台与合成验收](topics/qzforensics-agent-architecture.md#2026-12-12-独立工作台与合成验收) · [实时执行会话与方法分派](topics/qzforensics-agent-architecture.md#执行会话与方法分派)。记录只读预览、跨文件时间差、方法出处、分阶段核验和模型引用边界。

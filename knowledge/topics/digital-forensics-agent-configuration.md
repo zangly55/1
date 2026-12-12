@@ -97,3 +97,17 @@ developer_instructions = """
 本地已更新 Codex 取证入口、用户级共享入口和 Pi 工作台。四端共享离线工具探测、工件消歧、时间与金额口径、输出回查、案件台账及报告分类。公开版保留仓库相对链接与可替换路径。 [离线工具链与案件台账](../../skills/digital-forensics/references/offline-toolchain-and-ledger.md) · [Pi 工作台接入](../../skills/digital-forensics/references/pi-workbench.md)
 
 状态：Pi 用合成请求检查了技能与模板发现，以及只读路径和报告分类。该检查禁用了扩展，护栏拦截和落盘仍属于扩展联合验收。共同设计参考了 [QZForensics 静态架构笔记](qzforensics-agent-architecture.md)。
+
+## 2026-12-12 取证技能与框架审查
+
+Codex 整理。对照本机统一入口、共享入口、Harness²、专家和团队资料及[仓库发行快照](https://github.com/zangly55/1/tree/a2ea50a8f338ceb432ccd044537c51cec2c62678/skills/digital-forensics)。本次审查只使用文档、代码和虚构输入。下列建议尚未部署，未处理原始检材或重跑竞赛。
+
+**笔录检查要回读关键字段。** 本机与快照的 [Word 转换脚本](../../skills/digital-forensics/modules/electronic-data-forensics-record-drafting/skills/electronic-data-forensics-record-docx/scripts/md_to_gongwen_docx.py) 内容一致。用 python-docx 1.2.0 在内存生成再打开 DOCX，确认下列问题。
+
+- `normalize_heading_text` 将标题开头连续数字当编号。合成二级标题“001号检材”和“2026年12月12日检查记录”分别丢失了 001 和年份。应只处理带明确分隔符的章节编号。
+- 列表和段落重复清洗。反引号保护的模拟标识 `SN****0041` 在普通正文保留，放入列表后变为 `SN0041`。应只清洗一次，并逐字核对编号、路径和脱敏符号。
+- 表格按所有竖线拆分，转义竖线会将三列变成四列。无空格的首个空单元格也会丢失，后续数据左移。应保留空单元格、正确处理转义，检查每行与列头对应关系。
+
+**团队工作流。** 本机按需分工，只有明确要求才进入八人模式。发行快照的[分派说明](../../skills/digital-forensics/references/delegation-and-review.md)保留八人显式条件，[团队模块](../../skills/digital-forensics/modules/didctf-8p-team-solver/SKILL.md)却默认首次题组启动八人并分配题解写作。两版均需用“整组只交答案”和“明确要求八人并写题解”分别验收。发行版还需将通用代理要读的 Harness² 资料与随包文件逐项对齐。
+
+**复核与发布。** 持续归档应等可派任务处理完毕，复核已有状态且最终修订已发布，再核对消费版本。限时结束和用户停止要保留待复核项。题解应引用真实复核者、方法、时间及输入版本，归档区分暂存和远端回读。以上是规则推演，未观察到实际误发或漏发。另见 [GES 核对](ges-windows-forensics-sop.md#2026-12-12-同路径复用与批量零命中)与[工作台接入](qzforensics-agent-architecture.md#2026-12-12-输出回查与中文路由)。
