@@ -1,5 +1,9 @@
 # 数字取证知识库
 
+## 2026-12-12 取证技能优化与回归
+
+[技能与签收](topics/digital-forensics-agent-configuration.md#2026-12-12-取证技能优化与回归) · [火眼复用与覆盖](topics/ges-windows-forensics-sop.md#2026-12-12-复用与覆盖条件更新) · [工作台回归](topics/qzforensics-agent-architecture.md#2026-12-12-工作台接入回归)。下方同日审查记录为修正前基线。回归使用合成材料，未复查历史案件。
+
 ## 2026-12-12 取证技能与框架审查
 
 [笔录保真与团队复核](topics/digital-forensics-agent-configuration.md#2026-12-12-取证技能与框架审查) · [同路径复用与批量零命中](topics/ges-windows-forensics-sop.md#2026-12-12-同路径复用与批量零命中) · [输出回查与中文路由](topics/qzforensics-agent-architecture.md#2026-12-12-输出回查与中文路由)。记录合成测试和规则差异，保留待验收项，未改动技能。
