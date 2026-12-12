@@ -1,5 +1,9 @@
 # 数字取证知识库
 
+## 2026-12-12 个人离线取证工作台
+
+[独立工作台与合成验收](topics/qzforensics-agent-architecture.md#2026-12-12-独立工作台与合成验收)。记录只读预览、跨文件时间差、模型引用校验和未覆盖的分析范围。
+
 ## 2026-12-11 Pi 取证工作台与离线工具链
 
 [技能升级与自检](topics/digital-forensics-agent-configuration.md#2026-12-11-离线工具链案件台账与-pi-工作台) · [QZForensics 静态架构](topics/qzforensics-agent-architecture.md)。记录工具预算、台账、复核分工及当前验收范围。
