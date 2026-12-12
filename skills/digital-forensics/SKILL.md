@@ -5,6 +5,7 @@ metadata:
   consolidation: "2026-10-31"
   expert-integration: "2026-11-09"
   offline-toolchain-ledger: "2026-12-11"
+  review-checks: "2026-12-12"
 ---
 
 # 数字取证与 CTF
@@ -29,7 +30,7 @@ Codex、Antigravity、Claude Code 和 Pi 沿用同一份专家资料。使用当
 - 只有用户或交付题目明确要求 MD5/SHA1/SHA256 才读取 ges-original-evidence-hash 并创建任务，先查已有结果。
 - 少量竞赛题、答案提取与错题复核：forensic-quiz。
 - 逆向/CTF 方法咨询、本机工具选择或专家所需工具的可用性检查：reverse-skill-router。具体 EXE/APK 分析再按下表选主流程；方法咨询不自动运行样本、建案或调试。
-- 用户要求整组检材竞赛解答或点名八人团队：didctf-8p-team-solver；读取其实际编排要求，并根据可用槽位运行。不能因入口包含团队模块而把单题查询升级为团队解题。
+- 整组竞赛题按实际容量和依赖使用 didctf-8p-team-solver。仅用户明确要求八人时采用八人模式。单题不升级为题组，完整 WP 只按明确的写作请求生成，已授权的归档单独处理。
 
 ## 专项专家分支
 
@@ -54,6 +55,8 @@ Codex、Antigravity、Claude Code 和 Pi 沿用同一份专家资料。使用当
 - 经验复用先查 [WP 方法索引](references/wp-method-index.md)。需要外部资料时，遵循 [知识检索与归档](references/knowledge-learning.md)，保留来源与核验状态。
 
 ## 联动与交付边界
+
+复用旧解析前核对检材批次与同一性，跨检材关键词零命中须逐范围核对索引覆盖。题组发布时核对复核者、来源版本与最终修订。已有结构化记录时按需使用 [复核检查](references/review-checks.md)，不为单项咨询建账。
 
 - 跨分支交接当前问题、对象/版本、来源路径或原文定位、实际方法与状态、事实/推断/冲突、关键缺口及派生产物。已有证据先复用，不能把建议步骤记成已执行。
 - 分析报告整理已核查的发现；取证笔录记录实际人员、操作与结果。分析推断不能自动转为笔录事实。只要求报告或笔录时直接选择相应子技能，缺少必要事实则列缺口，不擅自采集。

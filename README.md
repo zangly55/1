@@ -27,7 +27,9 @@
 - “核查这个 APK 是否实际上传指定数据，并说明证据缺口。”
 - “根据这些取证日志起草电子数据提取笔录并导出 Word。”
 
-普通单项任务由 Codex 直接完成；加载专家不等于运行全部流程或启动团队。Kimi 仅在用户明确点名时调用。原始检材只读，事实、推断和待核验事项分开。
+咨询和技能维护按需直接处理。实际取证按宿主能力分派执行与独立复核，无独立复核条件时注明缺口。普通整组题按容量分工，明确要求八人时才使用八人模式。完整 WP 按写作授权生成。Kimi 仅在用户明确点名时调用。原始检材只读，事实、推断和待核验事项分开。
+
+[复核检查](skills/digital-forensics/references/review-checks.md) 可在本地核对旧解析、关键词覆盖、签收和收尾的元数据。用 Python 标准库运行 `python -B -m unittest discover -s skills/digital-forensics/tests`。Word 成文模块另有 [合成测试](skills/digital-forensics/modules/electronic-data-forensics-record-drafting/skills/electronic-data-forensics-record-docx/tests/test_docx_fields.py)，需要 python-docx。
 
 本包包含 7 个基础模块、8 个专家包及所需参考资料、模板、脚本与 GES 启动器。火眼、AppAnalyzer、ForensicDesktop、BootMagix、网钜、IDA/x64dbg 及 [reverse-skill 方法库](https://github.com/zhaoxuya520/reverse-skill) 属于外部依赖，使用时按当前环境核实。历史工具验收记录不代表当前机器已就绪。
 

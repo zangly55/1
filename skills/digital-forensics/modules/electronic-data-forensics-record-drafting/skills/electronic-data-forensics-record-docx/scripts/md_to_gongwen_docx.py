@@ -14,6 +14,8 @@ from docx.shared import Cm, Pt
 
 
 CN_DIGITS = "零一二三四五六七八九"
+CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)")
+TABLE_TOKEN = re.compile(CODE_SPAN.pattern + r"|\\*\|")
 
 
 def cn_num(n: int) -> str:
@@ -151,39 +153,35 @@ def clean_inline(text: str) -> str:
 
     def protect_code(match: re.Match[str]) -> str:
         literals.append(match.group(2))
-        return f"\ue000{len(literals) - 1}\ue001"
+        return f"\x00{len(literals) - 1}\x00"
 
-    text = re.sub(r"(`+)(.+?)\1", protect_code, text)
+    text = CODE_SPAN.sub(protect_code, text)
     text = re.sub(r"!\[([^\]]*)\]\([^)]+\)", r"\1", text)
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
-    text = re.sub(r"\*\*(.*?)\*\*", r"\1", text)
-    text = re.sub(r"\*(.*?)\*", r"\1", text)
-    # Underscores inside identifiers and paths are data, not emphasis delimiters.
-    text = re.sub(r"(?<!\w)__(?!\s)(.+?)(?<!\s)__(?!\w)", r"\1", text)
-    text = re.sub(r"(?<!\w)_(?!\s)(.+?)(?<!\s)_(?!\w)", r"\1", text)
-    text = re.sub(r"\ue000(\d+)\ue001", lambda m: literals[int(m.group(1))], text)
-    return text.strip()
+    # Do not treat path components or masked identifiers as Markdown emphasis.
+    text = re.sub(r"(?<![*/\\A-Za-z0-9])(\*{1,3})(?![\s*])(.+?)(?<![\s*])\1(?![*/\\A-Za-z0-9])", r"\2", text)
+    text = re.sub(r"(?<![\w/\\])(_{1,2})(?![\s_])(.+?)(?<![\s_])\1(?![\w/\\])", r"\2", text)
+    return re.sub(r"\x00(\d+)\x00", lambda m: literals[int(m.group(1))], text.strip())
 
 
 def normalize_heading_text(text: str) -> str:
-    text = clean_inline(text)
     patterns = [
-        r"^\d+(?:\.\d+)*\.?\s*",
+        # Bare numbers, dotted dates and identifiers can be evidence fields.
+        r"^[1-9]\d*(?:\.\d+)*(?:[、)）]|[.．](?=\s))\s*",
         r"^[一二三四五六七八九十百]+[、.．]\s*",
         r"^（[一二三四五六七八九十百]+）\s*",
         r"^\([一二三四五六七八九十百]+\)\s*",
         r"^[（(]\d+[）)]\s*",
     ]
-    for pattern in patterns:
-        text = re.sub(pattern, "", text)
-    return text.strip()
+    return clean_inline(re.sub("|".join(patterns), "", text, count=1))
 
 
 def remove_front_matter(lines: list[str]) -> list[str]:
     if lines and lines[0].strip() == "---":
         for idx in range(1, len(lines)):
             if lines[idx].strip() == "---":
-                return lines[idx + 1 :]
+                # Keep original line numbers for table diagnostics.
+                return [""] * (idx + 1) + lines[idx + 1 :]
     return lines
 
 
@@ -191,19 +189,33 @@ def is_table_separator(parts: list[str]) -> bool:
     return all(set(part.strip()) <= {"-", ":", " "} and part.strip() for part in parts)
 
 
+def split_table_row(line: str) -> list[str]:
+    """Skip the opening border, then split only at unescaped pipes outside code."""
+    parts = []
+    pos = 1
+    for token in TABLE_TOKEN.finditer(line, pos):
+        if token.group(1) or (len(token.group()) - 1) % 2:
+            continue  # code span or an odd run of backslashes before the pipe
+        parts.append(line[pos:token.end() - 1])
+        pos = token.end()
+    if pos < len(line) or not parts:
+        parts.append(line[pos:])
+    return [part.strip().replace(r"\|", "|") for part in parts]
+
+
 def parse_table(lines: list[str], start: int) -> tuple[list[list[str]], int]:
-    table_lines = []
+    rows = []
     i = start
     while i < len(lines) and lines[i].strip().startswith("|"):
-        table_lines.append(lines[i].strip())
+        parts = split_table_row(lines[i].strip())
+        if rows and len(parts) != len(rows[0]):
+            raise ValueError(
+                f"源稿第 {i + 1} 行表格列数不一致，表头为 {len(rows[0])} 列，"
+                f"本行为 {len(parts)} 列。请检查空单元格和转义竖线。"
+            )
+        if i != start + 1 or not is_table_separator(parts):
+            rows.append([clean_inline(part) for part in parts])
         i += 1
-
-    rows = []
-    for idx, line in enumerate(table_lines):
-        parts = [clean_inline(part.strip()) for part in line.strip("|").split("|")]
-        if idx == 1 and is_table_separator(parts):
-            continue
-        rows.append(parts)
     return rows, i
 
 
@@ -236,30 +248,32 @@ def add_heading(doc: Document, text: str, level: int) -> None:
         set_run_font(run, east_asia="仿宋", size=16)
 
 
-def add_body_paragraph(doc: Document, text: str, *, quote: bool = False) -> None:
+def add_body_paragraph(doc: Document, text: str, *, quote: bool = False, literal: bool = False) -> None:
     if not text:
         return
+    if not literal:
+        text = clean_inline(text)
     paragraph = doc.add_paragraph()
     if quote:
         set_paragraph_format(paragraph, first_line=False, before=3, after=3)
         paragraph.paragraph_format.left_indent = Cm(0.74)
-        run = paragraph.add_run(clean_inline(text))
+        run = paragraph.add_run(text)
         set_run_font(run, east_asia="楷体", size=16)
     else:
         set_paragraph_format(paragraph, first_line=True)
-        run = paragraph.add_run(clean_inline(text))
+        run = paragraph.add_run(text)
         set_run_font(run, size=16)
 
 
 def add_list_paragraph(doc: Document, index: int, text: str) -> None:
-    add_body_paragraph(doc, f"{index}. {clean_inline(text)}")
+    add_body_paragraph(doc, f"{index}. {text}")
 
 
 def add_table(doc: Document, rows: list[list[str]]) -> None:
     if not rows:
         return
 
-    cols = max(len(row) for row in rows)
+    cols = len(rows[0])
     table = doc.add_table(rows=len(rows), cols=cols)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.style = "Table Grid"
@@ -279,7 +293,7 @@ def add_table(doc: Document, rows: list[list[str]]) -> None:
             cell = table.cell(r_idx, c_idx)
             cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
             set_cell_margins(cell)
-            text = row[c_idx] if c_idx < len(row) else ""
+            text = row[c_idx]
             paragraph = cell.paragraphs[0]
             paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER if r_idx == 0 else WD_ALIGN_PARAGRAPH.LEFT
             paragraph.paragraph_format.line_spacing = Pt(22)
@@ -355,7 +369,7 @@ def convert_markdown_to_docx(src: Path, out: Path, title: str | None = None) -> 
 
         if in_code:
             if stripped:
-                add_body_paragraph(doc, stripped, quote=True)
+                add_body_paragraph(doc, line, quote=True, literal=True)
             i += 1
             continue
 

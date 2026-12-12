@@ -45,16 +45,26 @@ ges grep --pattern-file <utf8_file> --syntax regex --path <bounded_virtual_direc
 
 普通 `/case/` 索引 keyword 搜索默认每页 50 条、单页最多 200 条，`offset` 可以超过 200；此模式下 `--limit 0` 表示单页最大值 200。其他 grep 模式的 `--limit 0` 可请求全部已经生成的结果，但不会把 `source_complete=false` 变成完整结果。大范围仍应分页和分区查询。
 
+### 关键词零命中的覆盖核对
+
+仅适用于 `/case/` 的 keyword 索引检索。执行前按问题列出预期范围，每个检材及查询分区使用唯一 scope_id。确认当前案件与调用前的绑定一致，记录过滤条件、时间窗和排除项。即使没有候选也要留下范围记录。
+
+- 逐范围保留 `exit_code`、`error`、`total`、`next_offset`、`source_complete`、`truncation_reason`、`index_state`、`index_coverage` 和可用的 `coverage_hint`。没有返回的状态保留未知，不能默认完整。
+- 全部预期范围均已核验，查询成功且无截断，`next_offset=null`、`source_complete=true`、`total=0`、`index_state=current` 且 `index_coverage=covered` 时，只能在这些已覆盖字段和范围内说明未命中。末页为空不能代表总数为零。需要时用 [keyword 核验](../../references/review-checks.md) 检查清单。
+- 任一范围缺失、漏页、过期或覆盖不足，标注“本轮检索未命中，覆盖待核实”并列缺口。失败单列，实际命中保留。按 [单查规则](../ges-case-analysis/SKILL.md) 选择允许的补核方式，已有任务先看状态。不得按批处理模板自动新建索引任务。
+
 ## 3. 批次 manifest
 
 在复制或派生前，由调用方维护一个独立的批次 manifest（JSON 或 JSONL）。这是审计工件，不是新的 `ges` 命令。每条来源至少记录：
 
 ```text
 batch_id, cid, eid, source_virtual_path, source_record_or_line,
-discovery_command, discovery_page_offset, source_complete,
+scope_id, discovery_command, discovery_page_offset, source_complete,
 selection_reason, copy_job_id, copy_manifest_path, copy_status,
 result_current, derived_output, error
 ```
+
+关键词查询另存上节的范围记录，按 `scope_id` 关联零条或多条候选，避免漏掉零命中和失败的范围。
 
 `source_record_or_line` 对记录型来源保存 `ges grep` 命中行或随后 `ges read` 核实的正文行；对只有文件级坐标的来源明确写 `file`，不得伪造行号。命令参数中的认证信息必须脱敏。
 

@@ -14,6 +14,8 @@ allowed-tools: Bash(ges*)
 
 使用 `ges ls`、`ges glob`、`ges grep` 的 JSON 输出分页发现候选，以一条递归 `ges copy` 完成同一来源范围的批量复制，并通过 `ges job status`/`ges job cancel` 管理异步作业。任何非零退出、`source_complete=false`、失败终态或过期结果都不是空结果或完整结果。
 
+凡跨检材的 `/case/` keyword 零命中，先按 [批次覆盖核对](USAGE.md#关键词零命中的覆盖核对) 对照预期范围与各范围的 `index_state=current`、`index_coverage=covered`。缺失、过期或覆盖不全都不得推断不存在。复用旧解析前沿用 [检材身份规则](../ges-case-management/SKILL.md#复用前核对检材身份)。
+
 查看或引用内容时使用 `ges read <虚拟路径>`，并配合 `--offset`/`--limit` 分页；仅需让本地代码一次顺序处理单个 `/case/` CSV/chat.txt 时，使用 `ges cat "<虚拟路径>"` 管道给本地程序，例如 `ges cat "/case/path/to/data.csv" | python -c 'import sys, pandas as pd; print(pd.read_csv(sys.stdin, dtype=str).shape)'`。
 
 需要重复扫描、随机访问或处理 SQLite 时，先使用 `ges copy <source> --dest <本地目标目录>` 复制，再处理本地副本；目标必须是当前本地文件或代码环境可访问的路径。

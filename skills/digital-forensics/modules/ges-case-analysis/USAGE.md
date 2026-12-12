@@ -65,6 +65,18 @@ export GOLDENEYES_HOME=/opt/Honglian/GoldenEyesV4
 
 也可以使用 `GE_HOME`，但优先推荐 `GOLDENEYES_HOME`。
 
+### PowerShell 启动器定位
+
+文中的 `%APPDATA%` 仅示意默认文件布局。实际运行时从当前所读 `USAGE.md` 的绝对路径定位同模块启动器。以下示例中的 `$moduleGuide` 由调用方设为该路径，不依赖当前工作目录或 PATH。
+
+```powershell
+$moduleDir = Split-Path -Parent (Get-Item -LiteralPath $moduleGuide -ErrorAction Stop).FullName
+$gesExe = Join-Path -Path $moduleDir -ChildPath 'bin\ges.exe'
+if (-not (Test-Path -LiteralPath $gesExe -PathType Leaf)) { throw '请核对当前 GES 模块的实际安装目录' }
+```
+
+确认产品依赖和案件范围后，再按任务选择下文示例。其他文档中简写的 `ges` 或 `ges.exe` 在此环境对应 `& $gesExe`。其余变量须使用本次已核实的值，例如 `$caseNumber`、`$evidencePath` 和 `$gesUrl`。尖括号为待替换的参数说明。启动器存在只说明文件可定位。
+
 ## 使用前提
 
 使用本 skill 前必须满足以下任一条件：
@@ -88,13 +100,13 @@ export GOLDENEYES_HOME=/opt/Honglian/GoldenEyesV4
 如果上游已经给出参数，先运行：
 
 ```powershell
-%APPDATA%\GoldenEyes\skills\ges-case-analysis\bin\ges.exe init --cid 1 --ges-url http://127.0.0.1:8999
+& $gesExe init --cid $cid --ges-url $gesUrl
 ```
 
 Linux：
 
 ```bash
-$HOME/.config/GoldenEyes/skills/ges-case-analysis/bin/ges init --cid 1 --ges-url http://127.0.0.1:8999
+$HOME/.config/GoldenEyes/skills/ges-case-analysis/bin/ges init --cid $cid --ges-url $gesUrl
 ```
 
 默认会在案件目录写入：
@@ -106,9 +118,9 @@ $HOME/.config/GoldenEyes/skills/ges-case-analysis/bin/ges init --cid 1 --ges-url
 同时会更新用户默认配置，因此随后可以在任意目录直接调用：
 
 ```powershell
-%APPDATA%\GoldenEyes\skills\ges-case-analysis\bin\ges.exe context
-%APPDATA%\GoldenEyes\skills\ges-case-analysis\bin\ges.exe ls /case/
-%APPDATA%\GoldenEyes\skills\ges-case-analysis\bin\ges.exe search potato
+& $gesExe context
+& $gesExe ls /case/
+& $gesExe search potato
 ```
 
 Linux：
@@ -122,13 +134,13 @@ $HOME/.config/GoldenEyes/skills/ges-case-analysis/bin/ges search potato
 `init` 默认会预热守护进程和运行时。只想保存配置时使用：
 
 ```powershell
-%APPDATA%\GoldenEyes\skills\ges-case-analysis\bin\ges.exe init --cid 1 --ges-url http://127.0.0.1:8999 --no-warmup
+& $gesExe init --cid $cid --ges-url $gesUrl --no-warmup
 ```
 
 Linux：
 
 ```bash
-$HOME/.config/GoldenEyes/skills/ges-case-analysis/bin/ges init --cid 1 --ges-url http://127.0.0.1:8999 --no-warmup
+$HOME/.config/GoldenEyes/skills/ges-case-analysis/bin/ges init --cid $cid --ges-url $gesUrl --no-warmup
 ```
 
 重复运行 `init` 会默认覆盖当前案件配置和默认用户配置。需要防止覆盖时加
@@ -144,20 +156,20 @@ $HOME/.config/GoldenEyes/skills/ges-case-analysis/bin/ges init --cid 1 --ges-url
 如果需要目录级隔离，可以使用 `--scope cwd`：
 
 ```powershell
-ges.exe init --scope cwd --cid 1 --ges-url http://127.0.0.1:8999
+& $gesExe init --scope cwd --cid $cid --ges-url $gesUrl
 ```
 
 如果必须使用用户级命名配置：
 
 ```powershell
-%APPDATA%\GoldenEyes\skills\ges-case-analysis\bin\ges.exe init --scope user --profile case-1 --cid 1 --ges-url http://127.0.0.1:8999
-%APPDATA%\GoldenEyes\skills\ges-case-analysis\bin\ges.exe --profile case-1 context
+& $gesExe init --scope user --profile case-1 --cid $cid --ges-url $gesUrl
+& $gesExe --profile case-1 context
 ```
 
 Linux：
 
 ```bash
-$HOME/.config/GoldenEyes/skills/ges-case-analysis/bin/ges init --scope user --profile case-1 --cid 1 --ges-url http://127.0.0.1:8999
+$HOME/.config/GoldenEyes/skills/ges-case-analysis/bin/ges init --scope user --profile case-1 --cid $cid --ges-url $gesUrl
 $HOME/.config/GoldenEyes/skills/ges-case-analysis/bin/ges --profile case-1 context
 ```
 
@@ -166,19 +178,19 @@ $HOME/.config/GoldenEyes/skills/ges-case-analysis/bin/ges --profile case-1 conte
 推荐工作流：
 
 ```powershell
-ges.exe context
-ges.exe ls /case/
-ges.exe grep "keyword" --path /case/
-ges.exe read /case/path/to/data.csv --offset 0 --limit 100
-ges.exe copy /case/path/to/data.csv
-ges.exe search "query" --max-results 10
+& $gesExe context
+& $gesExe ls /case/
+& $gesExe grep "keyword" --path /case/
+& $gesExe read /case/path/to/data.csv --offset 0 --limit 100
+& $gesExe copy /case/path/to/data.csv
+& $gesExe search "query" --max-results 10
 ```
 
 如果还没有初始化，先补：
 
 ```powershell
-ges.exe init --cid <cid> --ges-url <url>
-ges.exe context
+& $gesExe init --cid $cid --ges-url $gesUrl
+& $gesExe context
 ```
 
 ## BitLocker 分区识别与解密
@@ -188,16 +200,14 @@ ges.exe context
 分析计算机检材时，必须先对目标检材执行：
 
 ```powershell
-ges evidence partitions --eid <eid> --json
+& $gesExe evidence partitions --eid $eid --json
 ```
 
 读取输出中每个分区的 `state`，并严格按以下规则处理：
 
-- 只有分区的 `state=encrypted`，且用户明确提供了 BitLocker 恢复密钥时，才尝试解密。`--partition` 必须使用上述分区查询返回的实际分区名或完整路径：
+- 只有分区的 `state=encrypted`，且用户明确提供了 BitLocker 恢复密钥时，才尝试解密。`--partition` 必须使用上述分区查询返回的实际分区名或完整路径。
 
-  ```powershell
-  ges task bitlocker --eid <eid> --partition <实际分区名或完整路径> --password <密钥>
-  ```
+  涉及认证资料时遵循产品的授权输入流程。此处省略含敏感参数的命令，示例、日志和交接记录不携带原值。
 
 - 不得根据分区名称、文件系统、盘符或原始 `Encrypted` 数字猜测加密状态；`normal`、`decrypted`、`unknown` 都不得当作待解密分区。
 - 用户没有提供恢复密钥时，必须向用户索取；不得猜测或生成密钥。
@@ -205,8 +215,8 @@ ges evidence partitions --eid <eid> --json
 解密任务提交后，必须复核任务和分区状态：
 
 ```powershell
-ges task ls --eid <eid> --keyword bitlockanalyzer --json
-ges evidence partitions --eid <eid> --json
+& $gesExe task ls --eid $eid --keyword bitlockanalyzer --json
+& $gesExe evidence partitions --eid $eid --json
 ```
 
 先检查 `bitlockanalyzer` 任务，再确认目标分区已经变为 `state=decrypted`。仅单机版会在本地刷新并发现解密卷；确认解密后，单机版再用 `ges ls /evidence_mounts/eid-<eid>/` 获取实际解密卷路径，不得猜测卷名或路径。
@@ -220,8 +230,8 @@ skill。本 skill 只负责分析已经解析出的案件数据。
 批量复制检材目录时应一次完成，不要逐文件循环调用：
 
 ```powershell
-ges.exe copy "/evidence_mounts/eid-2/分区4(恢复的文件)/" --recursive --glob "**/*.xls" --glob "**/*.xlsx" --dest .\recovered --max-files 1000 --skip-existing --manifest .\recovered-copy.jsonl --async
-ges.exe job status <job-id> --json
+& $gesExe copy "/evidence_mounts/eid-2/分区4(恢复的文件)/" --recursive --glob "**/*.xls" --glob "**/*.xlsx" --dest .\recovered --max-files 1000 --skip-existing --manifest .\recovered-copy.jsonl --async
+& $gesExe job status $jobId --json
 ```
 
 路径包含中文、空格或括号时必须整体加引号。`--glob` 可重复，`--include` 是完全等价的兼容别名；递归筛选推荐使用 `**/*.xlsx` 这类明确模式。`--skip-existing`
