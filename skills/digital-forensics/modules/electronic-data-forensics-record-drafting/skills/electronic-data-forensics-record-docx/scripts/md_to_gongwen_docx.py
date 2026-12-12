@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import re
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from docx import Document
 from docx.enum.section import WD_SECTION_START
@@ -30,12 +31,14 @@ def cn_num(n: int) -> str:
     if n < 100:
         tens, ones = divmod(n, 10)
         return CN_DIGITS[tens] + "十" + (CN_DIGITS[ones] if ones else "")
-    hundreds, rest = divmod(n, 100)
-    if rest == 0:
-        return CN_DIGITS[hundreds] + "百"
-    if rest < 10:
-        return CN_DIGITS[hundreds] + "百零" + CN_DIGITS[rest]
-    return CN_DIGITS[hundreds] + "百" + cn_num(rest)
+    for unit, label in ((10_000, "万"), (1000, "千"), (100, "百")):
+        if n >= unit:
+            high, rest = divmod(n, unit)
+            prefix = cn_num(high) + label
+            if not rest:
+                return prefix
+            gap = "零" if rest < unit // 10 else ""
+            return prefix + gap + ("一" if 10 <= rest < 20 else "") + cn_num(rest)
 
 
 def set_run_font(
@@ -147,7 +150,7 @@ def set_row_cant_split(row) -> None:
     cant_split.set(qn("w:val"), "true")
 
 
-def clean_inline(text: str) -> str:
+def clean_inline(text: str, *, table_cell: bool = False) -> str:
     # Literal evidence fields must survive Markdown formatting cleanup unchanged.
     literals: list[str] = []
 
@@ -156,6 +159,8 @@ def clean_inline(text: str) -> str:
         return f"\x00{len(literals) - 1}\x00"
 
     text = CODE_SPAN.sub(protect_code, text)
+    if table_cell:
+        text = text.replace(r"\|", "|")
     text = re.sub(r"!\[([^\]]*)\]\([^)]+\)", r"\1", text)
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
     # Do not treat path components or masked identifiers as Markdown emphasis.
@@ -171,22 +176,30 @@ def normalize_heading_text(text: str) -> str:
         r"^[一二三四五六七八九十百]+[、.．]\s*",
         r"^（[一二三四五六七八九十百]+）\s*",
         r"^\([一二三四五六七八九十百]+\)\s*",
-        r"^[（(]\d+[）)]\s*",
+        r"^[（(][1-9]\d*[）)]\s*",
     ]
     return clean_inline(re.sub("|".join(patterns), "", text, count=1))
 
 
 def remove_front_matter(lines: list[str]) -> list[str]:
-    if lines and lines[0].strip() == "---":
-        for idx in range(1, len(lines)):
-            if lines[idx].strip() == "---":
-                # Keep original line numbers for table diagnostics.
-                return [""] * (idx + 1) + lines[idx + 1 :]
+    # A horizontal rule followed by ordinary text is not a YAML header.
+    if not lines or lines[0].strip() != "---":
+        return lines
+    fields = False
+    for idx, line in enumerate(lines[1:], 1):
+        if line.strip() in {"---", "..."}:
+            return [""] * (idx + 1) + lines[idx + 1:] if fields else lines
+        if not line.strip():
+            continue
+        if re.match(r"^[A-Za-z_][A-Za-z0-9_.-]*:(?:\s|$)", line):
+            fields = True
+        elif not fields or not line.startswith((" ", "\t", "- ", "# ")):
+            return lines
     return lines
 
 
 def is_table_separator(parts: list[str]) -> bool:
-    return all(set(part.strip()) <= {"-", ":", " "} and part.strip() for part in parts)
+    return bool(parts) and all(re.fullmatch(r":?-{3,}:?", part) for part in parts)
 
 
 def split_table_row(line: str) -> list[str]:
@@ -200,7 +213,7 @@ def split_table_row(line: str) -> list[str]:
         pos = token.end()
     if pos < len(line) or not parts:
         parts.append(line[pos:])
-    return [part.strip().replace(r"\|", "|") for part in parts]
+    return [part.strip() for part in parts]
 
 
 def parse_table(lines: list[str], start: int) -> tuple[list[list[str]], int]:
@@ -214,7 +227,7 @@ def parse_table(lines: list[str], start: int) -> tuple[list[list[str]], int]:
                 f"本行为 {len(parts)} 列。请检查空单元格和转义竖线。"
             )
         if i != start + 1 or not is_table_separator(parts):
-            rows.append([clean_inline(part) for part in parts])
+            rows.append([clean_inline(part, table_cell=True) for part in parts])
         i += 1
     return rows, i
 
@@ -249,7 +262,7 @@ def add_heading(doc: Document, text: str, level: int) -> None:
 
 
 def add_body_paragraph(doc: Document, text: str, *, quote: bool = False, literal: bool = False) -> None:
-    if not text:
+    if not text and not literal:
         return
     if not literal:
         text = clean_inline(text)
@@ -287,13 +300,12 @@ def add_table(doc: Document, rows: list[list[str]]) -> None:
     else:
         table_font_size = None
 
-    for r_idx, row in enumerate(rows):
-        set_row_cant_split(table.rows[r_idx])
-        for c_idx in range(cols):
-            cell = table.cell(r_idx, c_idx)
+    for r_idx, target in enumerate(table.rows):
+        set_row_cant_split(target)
+        for c_idx, cell in enumerate(target.cells):
             cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
             set_cell_margins(cell)
-            text = row[c_idx]
+            text = rows[r_idx][c_idx]
             paragraph = cell.paragraphs[0]
             paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER if r_idx == 0 else WD_ALIGN_PARAGRAPH.LEFT
             paragraph.paragraph_format.line_spacing = Pt(22)
@@ -347,29 +359,86 @@ def configure_document() -> Document:
     return doc
 
 
+def _contents(doc: Document) -> tuple:
+    return (
+        tuple(node.tag for node in doc.element.body),
+        tuple(p.text for p in doc.paragraphs),
+        tuple(tuple(tuple(cell.text for cell in row.cells) for row in table.rows) for table in doc.tables),
+    )
+
+
+def _file_version(path: Path) -> tuple | None:
+    try:
+        stat = path.stat()
+    except FileNotFoundError:
+        return None
+    return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns
+
+
+def _save_checked(doc: Document, out: Path, heading_count: int, src: Path, raw: bytes,
+                  previous: tuple | None) -> None:
+    expected = _contents(doc)
+    _, paragraphs, tables = expected
+    has_body = sum(bool(p.strip()) for p in paragraphs) > heading_count
+    if not has_body and not any(cell.strip() for table in tables for row in table[1:] for cell in row):
+        raise ValueError("源稿缺少非空正文或表格数据，未生成笔录。")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=out.parent, prefix=".record-", suffix=".docx", delete=False) as stream:
+        pending = Path(stream.name)
+    try:
+        doc.save(pending)
+        if _contents(Document(pending)) != expected:
+            raise ValueError("DOCX 回读的段落、表格或顺序不一致，未替换目标文件。")
+        if src.read_bytes() != raw:
+            raise ValueError("转换期间源稿已变化，请核对当前版本后重试。")
+        if _file_version(out) != previous:
+            raise ValueError("转换期间目标文件已变化，已保留该版本。请核对后重试。")
+        pending.replace(out)
+    finally:
+        pending.unlink(missing_ok=True)
+
+
 def convert_markdown_to_docx(src: Path, out: Path, title: str | None = None) -> None:
-    lines = remove_front_matter(src.read_text(encoding="utf-8").splitlines())
+    if src.resolve() == out.resolve() or (out.exists() and src.samefile(out)):
+        raise ValueError("源稿和输出必须是不同文件。")
+    if out.suffix.lower() != ".docx":
+        raise ValueError("输出文件须使用 .docx 扩展名。")
+    previous = _file_version(out)
+    raw = src.read_bytes()
+    text = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+    lines = text.split("\n")
+    for number, line in enumerate(lines, 1):
+        if re.search(r"[\x00-\x08\x0b-\x1f\ufffe\uffff]", line):
+            raise ValueError(f"源稿第 {number} 行含 DOCX 无法保存的字符。请先核对原值。")
+    lines = remove_front_matter(lines)
     doc = configure_document()
+    heading_count = 0
+    has_title = False
 
     counters = {1: 0, 2: 0, 3: 0, 4: 0}
     list_count = 0
     paragraph_buffer: list[str] = []
-    in_code = False
+    fence = ""
+    fence_start = 0
     i = 0
-
     while i < len(lines):
-        line = lines[i].rstrip()
+        line = lines[i]
         stripped = line.strip()
 
-        if stripped.startswith("```"):
-            flush_paragraph(doc, paragraph_buffer)
-            in_code = not in_code
+        if fence:
+            if len(stripped) >= len(fence) and set(stripped) == {fence[0]}:
+                fence = ""
+            else:
+                add_body_paragraph(doc, line, quote=True, literal=True)
             i += 1
             continue
 
-        if in_code:
-            if stripped:
-                add_body_paragraph(doc, line, quote=True, literal=True)
+        opening = re.match(r"^(`{3,}|~{3,})", stripped)
+        if opening:
+            flush_paragraph(doc, paragraph_buffer)
+            list_count = 0
+            fence = opening.group(1)
+            fence_start = i + 1
             i += 1
             continue
 
@@ -399,8 +468,12 @@ def convert_markdown_to_docx(src: Path, out: Path, title: str | None = None) -> 
             level = len(heading_match.group(1))
             heading_text = normalize_heading_text(heading_match.group(2))
 
+            if not heading_text.strip():
+                raise ValueError(f"源稿第 {i + 1} 行标题缺少内容。")
+            heading_count += 1
             if level == 1:
-                add_main_title(doc, title or heading_text)
+                add_main_title(doc, title if title and title.strip() and not has_title else heading_text)
+                has_title = True
             elif level == 2:
                 counters[1] += 1
                 counters[2] = counters[3] = counters[4] = 0
@@ -427,28 +500,32 @@ def convert_markdown_to_docx(src: Path, out: Path, title: str | None = None) -> 
             i += 1
             continue
 
-        list_match = re.match(r"^\s*(?:[-*+]|\d+[.)]|[（(]\d+[）)])\s+(.+)$", line)
+        list_match = re.match(r"^\s*([-*+]|\d+[.)]|[（(]\d+[）)])\s+(.+)$", line)
         if list_match:
             flush_paragraph(doc, paragraph_buffer)
             list_count += 1
-            add_list_paragraph(doc, list_count, list_match.group(1))
+            marker, body = list_match.groups()
+            if marker in {"-", "*", "+"}:
+                add_list_paragraph(doc, list_count, body)
+            else:
+                add_body_paragraph(doc, stripped)
             i += 1
             continue
 
         paragraph_buffer.append(stripped)
         i += 1
 
+    if fence:
+        raise ValueError(f"源稿第 {fence_start} 行开始的代码块未闭合。")
     flush_paragraph(doc, paragraph_buffer)
-
-    out.parent.mkdir(parents=True, exist_ok=True)
-    doc.save(out)
+    _save_checked(doc, out, heading_count, src, raw, previous)
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Convert Markdown to a Chinese public-document styled Word file.")
     parser.add_argument("input", type=Path, help="Markdown source file.")
     parser.add_argument("-o", "--output", type=Path, help="Output .docx path. Defaults to input basename.")
-    parser.add_argument("--title", help="Override the # heading used as the main title.")
+    parser.add_argument("--title", help="Override only the first # heading.")
     return parser.parse_args()
 
 
