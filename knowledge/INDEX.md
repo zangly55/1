@@ -1,5 +1,9 @@
 # 数字取证知识库
 
+## 2026-12-12 取证技能持续优化
+
+[答卷快照与笔录保真](topics/digital-forensics-agent-configuration.md#2026-12-12-答卷快照与笔录保真) · [采集标识与检索口径](topics/ges-windows-forensics-sop.md#2026-12-12-采集标识与检索口径) · [知迹复核与输出恢复](topics/qzforensics-agent-architecture.md#2026-12-12-知迹复核与输出恢复)。本轮在合成环境复核。下方同日早期记录保留当时的验证范围。
+
 ## 2026-12-12 取证技能优化与回归
 
 [技能与签收](topics/digital-forensics-agent-configuration.md#2026-12-12-取证技能优化与回归) · [火眼复用与覆盖](topics/ges-windows-forensics-sop.md#2026-12-12-复用与覆盖条件更新) · [工作台回归](topics/qzforensics-agent-architecture.md#2026-12-12-工作台接入回归)。下方同日审查记录为修正前基线。回归使用合成材料，未复查历史案件。
