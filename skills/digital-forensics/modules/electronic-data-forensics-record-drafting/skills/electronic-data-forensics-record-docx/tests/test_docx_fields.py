@@ -160,6 +160,17 @@ class TestRecordFields(unittest.TestCase):
                 self.assertEqual(self.out.read_bytes(), b"previous")
             self.assertEqual(list(self.out.parent.glob(".record-*")), [])
 
+    def test_heading_and_repeated_header_stay_with_content(self):
+        doc = self.export("# 示例标题\n## 范围\n正文\n### 明细\n| 表头 | 列 |\n| --- | --- |\n| 值 | 项 |")
+        for i in (0, 1, 3):
+            self.assertTrue(doc.paragraphs[i].paragraph_format.keep_with_next)
+            self.assertTrue(doc.paragraphs[i].paragraph_format.keep_together)
+        self.assertFalse(doc.paragraphs[2].paragraph_format.keep_with_next)
+        table = doc.tables[0]
+        self.assertTrue(all(c.paragraphs[0].paragraph_format.keep_with_next for c in table.rows[0].cells))
+        self.assertFalse(any(c.paragraphs[0].paragraph_format.keep_with_next for c in table.rows[1].cells))
+        self.assertTrue(table.rows[0]._tr.xpath("./w:trPr/w:tblHeader"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -234,6 +234,8 @@ def parse_table(lines: list[str], start: int) -> tuple[list[list[str]], int]:
 
 def add_main_title(doc: Document, text: str) -> None:
     paragraph = doc.add_paragraph()
+    paragraph.paragraph_format.keep_with_next = True
+    paragraph.paragraph_format.keep_together = True
     set_paragraph_format(
         paragraph,
         first_line=False,
@@ -247,6 +249,8 @@ def add_main_title(doc: Document, text: str) -> None:
 
 def add_heading(doc: Document, text: str, level: int) -> None:
     paragraph = doc.add_paragraph()
+    paragraph.paragraph_format.keep_with_next = True
+    paragraph.paragraph_format.keep_together = True
     if level == 1:
         set_paragraph_format(paragraph, first_line=False, before=8, after=4)
         run = paragraph.add_run(text)
@@ -315,6 +319,7 @@ def add_table(doc: Document, rows: list[list[str]]) -> None:
             font_size = table_font_size or (12 if len(text) > 28 else 14)
             set_run_font(run, size=font_size, bold=(r_idx == 0))
             if r_idx == 0:
+                paragraph.paragraph_format.keep_with_next = True
                 set_cell_shading(cell)
 
     spacer = doc.add_paragraph()
