@@ -2,7 +2,7 @@
 
 ## 2026-12-12 个人离线取证工作台
 
-[独立工作台与合成验收](topics/qzforensics-agent-architecture.md#2026-12-12-独立工作台与合成验收)。记录只读预览、跨文件时间差、模型引用校验和未覆盖的分析范围。
+[独立工作台与合成验收](topics/qzforensics-agent-architecture.md#2026-12-12-独立工作台与合成验收) · [实时执行会话与方法分派](topics/qzforensics-agent-architecture.md#执行会话与方法分派)。记录只读预览、跨文件时间差、方法出处、分阶段核验和模型引用边界。
 
 ## 2026-12-11 Pi 取证工作台与离线工具链
 
