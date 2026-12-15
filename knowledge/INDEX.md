@@ -1,5 +1,9 @@
 # 数字取证知识库
 
+## 2026-12-15 Pi 与 Codex 取证流程对照
+
+[同题核验与交接版本](topics/digital-forensics-agent-configuration.md#2026-12-15-pi-gpt-取证团与-codex-对照)记录模拟题 SIM1 的收发事件核对、取样边界、全表复算、交接异议与中断恢复。
+
 ## 2026-12-15 Pi 本地取证团
 
 [本地分批与逐题复核](topics/digital-forensics-agent-configuration.md#2026-12-15-pi-本地分批与逐题复核)记录样本可读性、前置题调度、原文行号、独立复核和按版本续办。仅用合成材料验证流程。
