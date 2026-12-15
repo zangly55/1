@@ -1,5 +1,13 @@
 # 数字取证知识库
 
+## 2026-12-15 Pi 本地取证团
+
+[本地分批与逐题复核](topics/digital-forensics-agent-configuration.md#2026-12-15-pi-本地分批与逐题复核)记录样本可读性、前置题调度、原文行号、独立复核和按版本续办。仅用合成材料验证流程。
+
+## 2026-12-15 西电长安杯题解复核
+
+[题意与取值复核](cases/2026-changan-xidian-wp-methods.md#2026-12-15-题意与取值复核) · [答卷复核中的字段与事件](topics/forensic-wp-review-pitfalls.md#2026-12-15-答卷复核中的字段与事件)。覆盖时间、集合、图文差异和答卷版本，按公开题解整理。
+
 ## 2026-12-12 取证技能持续优化
 
 [答卷快照与笔录保真](topics/digital-forensics-agent-configuration.md#2026-12-12-答卷快照与笔录保真) · [采集标识与检索口径](topics/ges-windows-forensics-sop.md#2026-12-12-采集标识与检索口径) · [知迹复核与输出恢复](topics/qzforensics-agent-architecture.md#2026-12-12-知迹复核与输出恢复)。本轮在合成环境复核。下方同日早期记录保留当时的验证范围。
