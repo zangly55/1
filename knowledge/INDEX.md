@@ -2,7 +2,7 @@
 
 ## 2026-12-27 CTF 附件取证的 MCP 选择
 
-[流量包、事件日志与文件类型](topics/digital-forensics-agent-configuration.md#2026-12-27-ctf-附件取证的-mcp-选择)。对照 mcpcap、TingLan 与 EventWhisper 的统计范围，记录 FileSniff 的模拟文件头测试及中文社区资料的核验边界。
+[流量包、事件日志与文件类型](topics/digital-forensics-agent-configuration.md#2026-12-27-ctf-附件取证的-mcp-选择)。对照 mcpcap、TingLan 与 EventWhisper 的统计范围，附六个 MCP 的样例调用记录与核验边界。
 
 ## 2026-12-15 Pi 与 Codex 取证流程对照
 

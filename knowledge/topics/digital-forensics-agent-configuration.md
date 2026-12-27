@@ -196,3 +196,18 @@ Pi 用 GPT-6.3 Astra 跑了一次同题流程。六名成员给出了六份运�
 - MicroPest《[AI 来做流量题（一）](https://cn-sec.com/archives/4266057.html)》（2025-07-17，公众号转载）记录模型推断与分析人员复核的差异。这里仅引作复核提醒，未复验原题。
 - 小谢取证《[AI 取证实战第 07 期](https://cn-sec.com/archives/5426299.html)》（2026-09-10，公众号转载）介绍超级取证大师 MCP 的工作台用法。[Serendipity的小屋《超级取证大师 MCP 自动化取证配置保姆级教程》](https://www.cnblogs.com/lyydbk/p/22839502)（2026-09-04）提到本机 stdio。具体入口取决于软件版本与许可，未在本次测试。
 - [DigiForensics 电子取证 Wiki 的 MCP 调用管理](https://www.digiforensics.cn/wiki/forensics-agent-mcp-tooling)讨论了结果上限与验收方式。接入时可先用已知结果的样例核对数量、时区和空结果，再决定能否用于统计。
+
+### 附件样例调用复核
+
+2026-12-27 补记，整理者 Codex。以 Windows 版 CTF-BTFly 3.0.3 的 MCP 管理接口列出各服务器工具，再用管理接口回读的启动配置分别发起标准输入输出 MCP 调用。六项均取得与样例一致的结果，未启用比赛任务或付费模型，未验证模型自动选工具的表现。
+
+| 工具与样例 | 本轮实测 | 不能据此推断 |
+| --- | --- | --- |
+| TingLan 离线统计 | 运行上游协议统计函数，以 TShark 交叉核对合成的 4 帧 PCAP。总帧数 4，IP、UDP 各命中 4 帧。 | 协议分层的统计不能相加。此处只验证了离线统计入口，未对全部上游模块作验收。 |
+| EventWhisper | 用 [Hexastrike 仓库测试夹具](https://github.com/Hexastrike/EventWhisper/tree/b9c58ff5db13d313962e3450b3dab6d1e725fa95/tests/data)做过滤和文件枚举。先以 EVTX 解析库读取首条记录，再核对接口结果，事件 ID 为 1，记录 ID 为 3572。 | 两者共用解析库，只验证参数传递和返回值。没有独立复验 EVTX 解析器，也未使用个人系统日志。 |
+| FileSniff 本地版 | 将自制 PNG 的副本改为文本扩展名，读回 PNG 且扩展名不匹配。 | 未覆盖 Office 文档及全部格式。 |
+| [Nizoka / zipnative-mcp](https://github.com/Nizoka/zipnative-mcp) 1.1.0 | 合成 ZIP 包中两个目录项的名称、文件数量和归档注释均吻合。客户端只展示摘要时，应同步核对结构化返回值。 | 未测试损坏包或大容量归档。 |
+| [Cordfuse / Barcoding](https://github.com/cordfuse/barcoding-mcp) 0.2.0 | 自制二维码单张读取和双图批量读取均还原了预设文本。 | 未验证其他码制或低清图。 |
+| [zachswift615 / Audio Analysis](https://github.com/zachswift615/audio-analysis-mcp) | 合成 1 秒单频 WAV 的时长返回 1.0 秒，输出 1500 × 600 的频谱图。预加载 SciPy 与音频依赖后，解决了标准输入输出模式的首次调用阻塞。 | 频谱质心不是基频，不能将二者混为同一读数。 |
+
+后续可评估 [skycandykey1 的只读 SQLite 服务](https://github.com/skycandykey1/mcp-sqlite-server)与 [video-context 的视频工具](https://github.com/video-context/video-tools-mcp)，分别用于数据表结构和视频帧时间定位。两项只查阅了上游说明。
