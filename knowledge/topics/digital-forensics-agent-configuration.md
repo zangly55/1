@@ -176,3 +176,23 @@ Pi 用 GPT-6.3 Astra 跑了一次同题流程。六名成员给出了六份运�
 - 逐题选择专项。区分保存与发送、访问尝试与成功、产品与引擎、编号与名称。将主答、备选和参考题解隔离。引用要能落到当次实际读取的文件和行段，引用有效仍需独立判断证据含义。
 - 对规范的小表，把列名、筛选条件和精确去重键固定后，从全表独立计算。两人同时漏掉同一条记录时，仅比较两份回答无法发现。短摘录不当作全量数据，零结果也要求核对排除范围。
 - 恢复收尾时再次检查此前受阻的来源。原卷题号、组名、题干和选项未完整核实时，完成度只限于已登记的计划。复核程序通过表示清单与回执结构一致，不能证明证据结论正确。
+
+## 2026-12-27 CTF 附件取证的 MCP 选择
+
+整理者 Codex。以下区分上游说明、源码核对与合成样例实测。未使用比赛检材，未验证 BTFly 内的完整调用流程。
+
+### 按附件选择工具
+
+| 附件 | 处理目标 | 必须留意的范围 |
+| --- | --- | --- |
+| PCAP | [mcpcap 团队的 mcpcap](https://github.com/mcpcap/mcpcap) 提供文件概况与分协议统计。[PyPI 0.10.0](https://pypi.org/project/mcpcap/0.10.0/) 和 MCP 注册表的 `ai.mcpcap/mcpcap` 均可核对发行信息。 | 记录输入文件、包数、起止时间及 `--max-packets` 是否设置。整包数量与特定协议的计数分别记录。 |
+| PCAP、PCAPNG | [xiao-xian-ok 的 TingLan](https://github.com/xiao-xian-ok/TingLan) 可对离线附件做协议统计，另有 USB、蓝牙等分析入口。 | 检查 [部分 PyShark 分析的 5,000 包上限](https://github.com/xiao-xian-ok/TingLan/blob/ac070db29422f1e1fc7bedbbb031b003d7167a51/mcp_server.py#L261) 与[覆盖字段](https://github.com/xiao-xian-ok/TingLan/blob/ac070db29422f1e1fc7bedbbb031b003d7167a51/mcp_server.py#L425-L451)。`packet_limit_hit` 为真时，只能报告已检查的范围。整包概况和返回列表也可能采用不同的截断规则。 |
+| EVTX | [Hexastrike 的 EventWhisper](https://github.com/Hexastrike/EventWhisper/blob/b9c58ff5db13d313962e3450b3dab6d1e725fa95/eventwhisper/mcp/server.py#L123-L155) 可按事件 ID、时间和文字过滤导出日志。 | [该版本的配置](https://github.com/Hexastrike/EventWhisper/blob/b9c58ff5db13d313962e3450b3dab6d1e725fa95/eventwhisper/utils/config.py) 限制单次返回 1,000 条，扫描 1,000,000 条。[扫描先于过滤](https://github.com/Hexastrike/EventWhisper/blob/b9c58ff5db13d313962e3450b3dab6d1e725fa95/eventwhisper/evtxio/evtxio.py#L137-L230)。即使缩小时间范围，也可能读不到扫描上限之后的记录。统计全量时要用独立的完整解析结果复核。 |
+| 类型不明的附件 | [Peth-Dev 的 FileSniff](https://github.com/Peth-Dev/filesniff-mcp/blob/95a8eaa6931524c052fb8eb1de7686904fa482f2/server.mjs) 可检查文件头和扩展名，本地版还能检查 Office 文档结构。 | 远程版只做文件头等有限查询。用 16 字节公开 PNG 格式样例和虚构文件名 `demo.txt` 调用 `identify_magic_bytes`，实际返回 PNG 和扩展名不匹配。文件头命中不能证明文件完整。敏感附件只在本地处理。 |
+
+### 中文来源与交叉核对
+
+- 马哥网络安全《[TingLan——蓝队流量分析工具](https://zone.ci/secarticles/wx/574792.html)》（2026-09-13，公众号转载）提供项目线索。包数限制按项目源码核对。
+- MicroPest《[AI 来做流量题（一）](https://cn-sec.com/archives/4266057.html)》（2025-07-17，公众号转载）记录模型推断与分析人员复核的差异。这里仅引作复核提醒，未复验原题。
+- 小谢取证《[AI 取证实战第 07 期](https://cn-sec.com/archives/5426299.html)》（2026-09-10，公众号转载）介绍超级取证大师 MCP 的工作台用法。[Serendipity的小屋《超级取证大师 MCP 自动化取证配置保姆级教程》](https://www.cnblogs.com/lyydbk/p/22839502)（2026-09-04）提到本机 stdio。具体入口取决于软件版本与许可，未在本次测试。
+- [DigiForensics 电子取证 Wiki 的 MCP 调用管理](https://www.digiforensics.cn/wiki/forensics-agent-mcp-tooling)讨论了结果上限与验收方式。接入时可先用已知结果的样例核对数量、时区和空结果，再决定能否用于统计。
